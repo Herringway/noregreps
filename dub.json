@@ -1,0 +1,12 @@
+{
+	"authors": [
+		"Cameron \"Herringway\" Ross"
+	],
+	"copyright": "Copyright © 2026, Herringway",
+	"description": "No Regreps, a pcre2grep clone",
+	"license": "BSL-1",
+	"dependencies": {
+		"d-glob": "~>0.5.0"
+	},
+	"name": "noregreps"
+}
