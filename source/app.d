@@ -1,12 +1,12 @@
-import std.algorithm.iteration;
-import std.file : dirEntries, isDir, SpanMode;
+
 import std.getopt;
 import std.range;
 import std.regex;
 import std.stdio;
 import std.string;
 import std.utf;
-import glob : glob;
+
+import noregreps.util;
 
 void main(string[] args) {
 	try {
@@ -38,44 +38,6 @@ struct MatchSettings {
 	string[] files;
 }
 
-File trustedStdin() @trusted => stdin;
-auto getFileLists(string[] strs, bool recursive) @trusted {
-	static struct Result {
-		private string[] strs;
-		private string[] expanded;
-		bool recursive;
-		bool empty() const @safe pure => !(strs.length + expanded.length);
-		File front() const @safe => File(expanded[0], "r");
-		void popFront() @trusted {
-			if (empty) {
-				return;
-			}
-			do {
-				if (expanded.length) {
-					expanded = expanded[1 .. $];
-				}
-				if ((expanded == []) && strs.length) {
-					const nextStr = strs[0];
-					strs = strs[1 .. $];
-					if (nextStr == ".") {
-						expanded = ["."];
-					} else {
-						expanded = glob(nextStr);
-					}
-				}
-			} while (!recursive && expanded.length && expanded[0].isDir);
-			if (recursive && expanded.length && expanded[0].isDir) {
-				expanded = dirEntries(expanded[0], SpanMode.depth).filter!(x => x.isFile).map!(file => file.name).array ~ expanded[1 .. $];
-			}
-		}
-		this(string[] strs, bool recursive) {
-			this.strs = strs;
-			this.recursive = recursive;
-			popFront();
-		}
-	}
-	return Result(strs, recursive);
-}
 void handle(MatchSettings settings) @safe {
 	char[] buf = new char[](4096);
 	auto regex = regex(settings.regex, settings.insensitive ? "i" : "");
@@ -92,7 +54,7 @@ bool tryMatch(MatchSettings settings, Regex!char regex, File file, ref char[] bu
 	while (auto chrs = file.readln(buf)) {
 		const line = stripRight(buf[0 .. chrs]);
 		try {
-			//validate(line);
+			validate(line);
 		} catch (Exception) {
 			binary = true;
 		}
@@ -130,14 +92,6 @@ bool tryMatch(MatchSettings settings, Regex!char regex, File file, ref char[] bu
 		}
 	}
 	return result;
-}
-
-string getFilename(return ref File file) @safe {
-	if (file == trustedStdin) {
-		return "(standard input)";
-	} else {
-		return file.name;
-	}
 }
 
 void writeColour(ubyte ansi16, bool enabled) @safe {
