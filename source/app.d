@@ -54,7 +54,9 @@ bool tryMatch(MatchSettings settings, Regex!char regex, File file, ref char[] bu
 	while (auto chrs = file.readln(buf)) {
 		const line = stripRight(buf[0 .. chrs]);
 		try {
-			validate(line);
+			if (!binary) {
+				validate(line);
+			}
 		} catch (Exception) {
 			binary = true;
 		}
