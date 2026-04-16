@@ -12,9 +12,9 @@ void main(string[] args) {
 	try {
 		MatchSettings matchSettings;
 		auto helpInformation = getopt(args, config.bundling, config.caseSensitive,
-			"r|recursive", "Recurse into sub-directories", &matchSettings.recursive,
 			"i|ignore-case", "Case-insensitive matching", &matchSettings.insensitive,
 			"l|files-with-matches", "Print only file names that have matches", &matchSettings.matchFileOnly,
+			"r|recursive", "Recurse into sub-directories", &matchSettings.recursive,
 		);
 		if ((args.length < 2) || helpInformation.helpWanted) {
 			defaultGetoptPrinter("noregreps", helpInformation.options);
